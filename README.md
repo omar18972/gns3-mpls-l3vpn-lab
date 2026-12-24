@@ -104,6 +104,24 @@ route-map map44 permit 20
 - **EIGRP routes appear as internal (`D`), not external (`D EX`).** Both T-BAN branches use EIGRP AS 100, and MP-BGP carries the EIGRP attributes in extended communities, so the remote PE can rebuild the route as internal.
 - **Route maps hide the remote PE–CE link.** `map44` on PE1 keeps 44.44.44.0/30 from CE5, and `map33` on PE2 keeps 33.33.33.0/30 from CE6. LAN and loopback routes still pass.
 
+## Test results
+
+Run on 24 December 2026 on GNS3 2.2.54 with the IOS images listed in [Running the lab](#running-the-lab).
+
+| Test | Run on | Result |
+|---|---|---|
+| `show mpls ldp neighbor` | P | Two sessions operational: PE1 and PE2 |
+| `show ip bgp vpnv4 all summary` | PE1 | Session with 9.9.9.9 established |
+| `show ip bgp vpnv4 all` | PE1 | 1.1.1.0/24 and 6.6.6.0/24 are present under 1:1, 2:1 and 100:1 |
+| `show ip route vrf Tal` | PE1 | Routes from both branches are present |
+| `show ip route eigrp` | CE5 | 6.6.6.0/24 is `D`; 44.44.44.0/30 is absent |
+| `show ip route eigrp` | CE6 | 1.1.1.0/24 is `D`; 33.33.33.0/30 is absent |
+| `ping 6.6.6.2` | PC1 (Tal) | Passed |
+| `ping 6.6.6.2` | PC3 (Tali) | Passed |
+| `ping 6.6.6.2` | PC5 (T-BAN) | Passed |
+
+The first one or two replies can time out, most likely while ARP resolves along the path.
+
 ## Repository layout
 
 | Path | Contents |
@@ -128,7 +146,7 @@ If a router starts without its configuration, paste it from `configs/`.
 | `show mpls forwarding-table` | PE1, P, PE2 | Labels exist for the PE loopbacks |
 | `show ip vrf interfaces` | PE1, PE2 | Each CE-facing interface is in the right VRF |
 | `show ip bgp vpnv4 all summary` | PE1, PE2 | The VPNv4 session is established |
-| `show ip bgp vpnv4 all` | PE1, PE2 | 1.1.1.0/24 and 6.6.6.0/24 appear once per route distinguisher |
+| `show ip bgp vpnv4 all` | PE1, PE2 | 1.1.1.0/24 and 6.6.6.0/24 appear under each local route distinguisher |
 | `show ip route vrf T-BAN` | PE1, PE2 | Local and remote branch routes are present |
 | `show ip route eigrp` | CE5, CE6 | The remote LAN is `D`; the filtered /30 is absent |
 | `ping 6.6.6.2` | PC1, PC3, PC5 | Each host reaches its own customer's branch 2 |
