@@ -54,7 +54,7 @@ Customer LANs, where the CE is always `.1`:
 |---|---|---|
 | Tal | CE1 f1/0 – Switch1 – PC1 (.2) | CE2 f0/0 – Switch2 – PC2 (.2) |
 | Tali | CE3 f0/1 – Switch3 – PC3 (.2) | CE4 f0/1 – Switch4 – PC4 (.2) |
-| T-BAN | CE5 f0/0 – Switch5 – PC5 (no saved IP) | CE6 f0/1 – Switch6 – PC6 (no saved IP) |
+| T-BAN | CE5 f0/0 – Switch5 – PC5 (.2) | CE6 f0/1 – Switch6 – PC6 (.2) |
 
 These are lab-only addresses. Several fall in public ranges and should not be used on a real network.
 
@@ -104,22 +104,11 @@ route-map map44 permit 20
 - **EIGRP routes appear as internal (`D`), not external (`D EX`).** Both T-BAN branches use EIGRP AS 100, and MP-BGP carries the EIGRP attributes in extended communities, so the remote PE can rebuild the route as internal.
 - **Route maps hide the remote PE–CE link.** `map44` on PE1 keeps 44.44.44.0/30 from CE5, and `map33` on PE2 keeps 33.33.33.0/30 from CE6. LAN and loopback routes still pass.
 
-## State of the saved lab
-
-- **PE1 f0/0 is saved as `shutdown`.** This is the link to CE1, so customer Tal has no branch-to-branch connectivity until it is enabled:
-
-  ```
-  PE1(config)# interface FastEthernet0/0
-  PE1(config-if)# no shutdown
-  ```
-
-- **PC5 and PC6 have no saved IP address.** Set them in the VPCS console with `ip 1.1.1.2 1.1.1.1 24` on PC5 and `ip 6.6.6.2 6.6.6.1 24` on PC6.
-
 ## Repository layout
 
 | Path | Contents |
 |---|---|
-| `configs/` | Saved startup configuration of each router, named by hostname |
+| `configs/` | Startup configuration of each router, named by hostname |
 | `gns3/` | GNS3 project, with the same configurations in the folders GNS3 expects |
 | `images/` | Topology diagram |
 
@@ -128,7 +117,6 @@ route-map map44 permit 20
 1. Install GNS3 (the project was saved with 2.2.54).
 2. Add your own licensed copies of `c7200-adventerprisek9-mz.124-24.T5` and `c3725-adventerprisek9-mz.124-15.T14`. IOS images are not included.
 3. Clone this repository and open `gns3/mpls-l3vpn.gns3`.
-4. Apply the two steps in [State of the saved lab](#state-of-the-saved-lab).
 
 If a router starts without its configuration, paste it from `configs/`.
 
